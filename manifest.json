@@ -1,7 +1,7 @@
 {
   "id": "pms-bases",
   "name": "PMS Bases",
-  "version": "0.39.0",
+  "version": "0.39.1",
   "minAppVersion": "1.14.0",
   "description": "Manage projects on top of Bases: kanban helpers, Gantt, calendar and project views, task cards, plan files, and an optional AI chat that sends project files to the provider you choose.",
   "author": "Hugo Zanqueta",

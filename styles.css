@@ -76,7 +76,7 @@ body[data-pms-style="tint"] .bases-tbody > .bases-tr[data-pms-tone] > .bases-td 
 .pms-gt-task.is-mile > div { width: 17px; height: 17px; transform: rotate(45deg); border: 2px solid var(--gt-c); border-radius: 2px; background: color-mix(in srgb, var(--gt-c) 25%, var(--background-primary)); box-sizing: border-box; }
 .pms-gt-task.is-mile.is-done > div { background: var(--gt-c); }
 .pms-gantt.is-edit .pms-gt-task.is-mile.is-drag { border: 0; }
-.pms-chip { display: block; box-sizing: border-box; padding: 3px 6px; margin: 2px 0; border-radius: 4px; border-inline-start: 4px solid var(--pms-tone); background: color-mix(in srgb, var(--pms-tone) 22%, var(--background-primary)); font-size: 11px; line-height: 1.25; cursor: pointer; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.pms-chip { box-sizing: border-box; padding: 3px 6px; margin: 2px 0; border-radius: 4px; border-inline-start: 4px solid var(--pms-tone); background: color-mix(in srgb, var(--pms-tone) 22%, var(--background-primary)); font-size: 11px; line-height: 1.25; cursor: pointer; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .pms-cal { display: grid; grid-template-columns: repeat(7, minmax(92px, 1fr)); }
 .pms-cal-head { position: sticky; top: 0; z-index: 2; padding: 4px 6px; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--background-primary); border-bottom: 1px solid var(--background-modifier-border); }
 .pms-cal-day { min-height: 84px; padding: 3px; box-sizing: border-box; border-bottom: 1px solid var(--background-modifier-border); border-inline-end: 1px solid var(--background-modifier-border); min-width: 0; }

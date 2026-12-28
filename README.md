@@ -42,6 +42,8 @@ Tasks are plain Markdown notes. Your data stays in your vault.
 
 The plugin uses the network only for the AI chat and its setup (such as listing models). A question is sent **together with project files** to the provider you choose. Check that provider's terms before using it with sensitive data. API keys are kept in Obsidian's secret storage, not in your notes.
 
+To find project folders, the plugin lists the Markdown files of your vault. This happens on your device.
+
 ### Desktop Agent
 
 Off by default (**Settings > Features**). It writes requests as notes to be answered by a service running on your computer. That service is **not** part of this plugin.

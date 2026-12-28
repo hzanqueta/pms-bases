@@ -1,0 +1,10 @@
+{
+  "name": "pms-bases",
+  "version": "0.39.1",
+  "private": true,
+  "description": "main.js is hand-written source; the build step only checks its syntax.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node --check main.js"
+  }
+}
