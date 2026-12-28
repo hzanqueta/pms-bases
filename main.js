@@ -63,8 +63,9 @@ const FLAGS = [
   ['agent', 'Desktop Agent', 'Off by default. Sends requests to a service on your computer that answers with Claude Code. The service is not part of the plugin.'],
   ['foldProps', 'Open phases with the properties collapsed', 'The properties at the top of a phase note start collapsed every time the note is opened. Tap Properties to see them.'],
   ['fitHeight', 'Fit column height to the fullest column (experimental)', 'Off: columns fill the whole pane. On: the board is only as tall as the column with the most cards.'],
+  ['allProjects', 'Keep All Projects.base', 'Creates All Projects.base in the vault root when it is missing (one row per project). Off: it is not created; an existing file stays.'],
 ];
-const FLAG_DEFAULT = { enabled: true, agent: false, foldProps: true, priority: true, cardColor: true, dueBadge: true, noDate: true, groups: true, progressSkipBacklog: true, icons: true, lateCount: true, markers: true, dimDone: true, progress: true, fitHeight: true, tapBlockers: true, barInfo: true, collapseDone: true };
+const FLAG_DEFAULT = { enabled: true, allProjects: true, agent: false, foldProps: true, priority: true, cardColor: true, dueBadge: true, noDate: true, groups: true, progressSkipBacklog: true, icons: true, lateCount: true, markers: true, dimDone: true, progress: true, fitHeight: true, tapBlockers: true, barInfo: true, collapseDone: true };
 
 
 // ---- pure helpers (also used by the tests) ----
@@ -792,6 +793,7 @@ module.exports = class PmsKanbanColumns extends Plugin {
     this.registerEvent(this.app.metadataCache.on('resolved', schedule));
     this.app.workspace.onLayoutReady(() => {
       schedule(); this.addOptionIcons();
+      this.ensureAllProjects().catch((e) => console.error('PMS Bases: All Projects.base was not created', e));
       this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (f && f.parent) this.cardsChanged(f.parent.path); }));
     this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (this.savedConf && f && f.parent && f.basename === f.parent.name) this.savedConf.delete(f.parent.path); }));
       if (this.app.vault.on) { this.registerEvent(this.app.vault.on('create', (f) => this.onRequestFile(f))); this.registerEvent(this.app.vault.on('modify', (f) => this.onRequestFile(f))); }
@@ -2041,6 +2043,12 @@ const cardsMethods = {
     (this.newBoards = this.newBoards || new Set()).add(folder);
     return folder;
   },
+  // Creates All Projects.base when it is missing, unless turned off in the settings. An existing file is never overwritten.
+  async ensureAllProjects() {
+    if (!this.flags.enabled || !this.flags.allProjects) return;
+    const v = this.app.vault, root = this.projectsRoot().replace(/[\\"]/g, '\\$&').replace(/'/g, "''");
+    if (!(await v.adapter.exists('All Projects.base'))) await v.create('All Projects.base', ALL_PROJECTS.replace('file.inFolder("Projects")', () => 'file.inFolder("' + root + '")'));
+  },
   // Creates a phase or subtask.
   addCard(folder, values, parentName) {
     return this.inQueue(async () => {
@@ -2093,7 +2101,7 @@ const cardsMethods = {
     });
   },
   // Opens the window of projects and tasks.
-  showCards(folder) { new CardsModal(this.app, this, folder || '').open(); }
+  showCards(folder) { this.ensureAllProjects().catch((e) => console.error('PMS Bases: All Projects.base was not created', e)); new CardsModal(this.app, this, folder || '').open(); }
 };
 
 // One window for everything of the "cards" projects: list, new project, tasks, one task
@@ -2373,7 +2381,7 @@ const planMethods = {
     for (const f of r.files) { if (files.has(f.name)) await v.process(files.get(f.name), () => f.text); else await v.create(folder + '/' + f.name + '.md', f.text); }
     const base = root + '/Kanban/' + name + '.base';
     if (!(await v.adapter.exists(base))) await v.create(base, r.base); else if ((await v.adapter.read(base)) !== r.base) await v.adapter.write(base, r.base);
-    if (root.startsWith('Projects/') && !(await v.adapter.exists('All Projects.base'))) await v.create('All Projects.base', ALL_PROJECTS);
+    if (this.flags.allProjects && root.startsWith('Projects/') && !(await v.adapter.exists('All Projects.base'))) await v.create('All Projects.base', ALL_PROJECTS);
     return { written: r.files.length, pending: r.pending.length, discarded: r.discarded, warnings: r.warnings };
   },
   // Regenerates the board from the plan.
@@ -2943,7 +2951,7 @@ class PmsKanbanColumnsSettings extends PluginSettingTab {
       .addButton((b) => b.setButtonText('Default').onClick(async () => { this.plugin.cards = Object.assign({}, CARD_DEFAULT); await this.plugin.saveAll(); this.display(); }));
     }
     { const box = this.group(containerEl, 'projects', 'Projects', 'Folder, IN PROGRESS limit');
-    new Setting(box).setName('Projects folder').setDesc('Where New project creates a project. The board All Projects only shows the folder Projects.')
+    new Setting(box).setName('Projects folder').setDesc('Where New project creates a project. All Projects.base lists this folder as it was when the file was created.')
       .addText((t) => t.setValue(this.plugin.projectsFolder).onChange(async (v) => { this.plugin.projectsFolder = v.trim().replace(/^\/+|\/+$/g, '') || 'Projects'; await this.plugin.saveAll(); }));
     new Setting(box).setName('IN PROGRESS limit').setDesc('0 = off. When the IN PROGRESS column holds more cards than this, its header shows a warning such as "3/2".')
       .addSlider((s) => s.setLimits(0, 10, 1).setValue(this.plugin.wipLimit).setDynamicTooltip().onChange(async (v) => { this.plugin.wipLimit = v; await this.plugin.saveAll(); }));
@@ -2960,7 +2968,7 @@ class PmsKanbanColumnsSettings extends PluginSettingTab {
     FLAGS.forEach(([key, name, desc]) => {
       if (key === 'enabled') return;
       new Setting(box).setName(name).setDesc(desc)
-        .addToggle((tg) => tg.setValue(this.plugin.flags[key]).onChange(async (value) => { this.plugin.flags[key] = value; await this.plugin.saveAll(); if (key === 'agent') { if (this.plugin.askOpen) this.plugin.askOpen.agent = null; this.display(); } }));
+        .addToggle((tg) => tg.setValue(this.plugin.flags[key]).onChange(async (value) => { this.plugin.flags[key] = value; await this.plugin.saveAll(); if (key === 'allProjects') await this.plugin.ensureAllProjects(); if (key === 'agent') { if (this.plugin.askOpen) this.plugin.askOpen.agent = null; this.display(); } }));
     });
     }
     this.drawApi(containerEl);

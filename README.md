@@ -27,6 +27,7 @@ Tasks are plain Markdown notes. Your data stays in your vault.
 
 ## Projects and tasks
 
+- The plugin creates `All Projects.base` in the vault root (one row per project in the projects folder). Open it from the file list. If you delete it, it is created again when Obsidian starts or when you open **Projects and tasks**; turn this off in **Settings > Features > Keep All Projects.base**. It keeps the folder that was set when it was created
 - Projects view, with cards to create a new project or a new task
 - A project can be driven by its task cards or by a plan file (changes are previewed before they are applied)
 - Each project has a project note with `pms_project: true`
